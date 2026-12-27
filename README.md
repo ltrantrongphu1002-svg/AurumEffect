@@ -13,17 +13,17 @@ Existing armor items remain supported without migration. All Custom Model Data v
 
 Tool CMD values 8005–8009 and 8015–8019 remain declared in AurumCMD and are not used for armor detection.
 
-## Custom skin pack — Visual Redesign V3
+## Custom skin pack — Visual Redesign V4
 
-The companion ZIP is `AurumEffects-ResourcePack-v3.zip` for Minecraft Java 1.21.4 (resource pack format 46).
+The companion ZIP is `AurumEffects-ResourcePack-v4.zip` for Minecraft Java 1.21.4 (resource pack format 46).
 
-SHA-1: `237e1e1fc8fdf5beb299d9733fe451649bc5aafe`
+SHA-1: `ca86c59b00c0f0bc229ff675714ffcbe8c5bee10`
 
-- Overworld: midnight alloy shadows, pearl/steel armor plates, antique-gold bevels and cyan crystal accents.
-- Nether: obsidian shadows, deep crimson plates, molten-orange seams and soul-cyan crystal accents.
-- Original armor UV dimensions, CMD values and equipment asset IDs are preserved.
-- Each wing has a broad layered silhouette: eight primary feathers, four shoulder coverts, a central quill, crystal socket and outer shard.
-- The 3D models remain standard vanilla item models; the plugin still uses two ItemDisplay entities per wearer.
+- **Overworld:** pearl-white plates, midnight-blue underlayer, antique-gold bevels and astral-cyan crystals.
+- **Nether:** obsidian shadows, deep crimson armor, molten-orange seams and soul-cyan energy details.
+- Original armor UV dimensions (64×32), CMD values and equipment asset IDs are preserved.
+- Each wing has 9 primary flight feathers, 6 secondary coverts, 5 mantle feathers, a central quill and paired shoulder crystal clasps. The staggered feather roots create a curved fan silhouette closer to the supplied concept.
+- The plugin still uses two vanilla ItemDisplay entities per wearer; no extra runtime dependencies are added.
 
 ### Resource-pack delivery
 
@@ -33,16 +33,16 @@ Automatic server delivery remains disabled by default because the server owner m
 resource-pack:
   enabled: true
   required: false
-  url: "https://your-host.example/AurumEffects-ResourcePack-v3.zip"
-  sha1: "237e1e1fc8fdf5beb299d9733fe451649bc5aafe"
+  url: "https://your-host.example/AurumEffects-ResourcePack-v4.zip"
+  sha1: "ca86c59b00c0f0bc229ff675714ffcbe8c5bee10"
 ~~~
 
 The plugin only activates custom armor equipment assets when every online player has loaded the pack. Viewers who have not loaded it keep the fallback particle wings; players who have loaded it see the textured 3D wings.
 
 ## Effects and animation
 
-- Slow idle breathing, more active walking flap, and a stronger sprint flap.
-- Secondary pitch/yaw sway and subtle scale/bob motion prevent the wings from looking like rigid rotating boards.
+- Slow idle breathing, a more active walking flap and a stronger sprint cycle.
+- Secondary pitch/yaw sway and subtle scale/bob motion.
 - Wings fold inward while sneaking/swimming and stay hidden while gliding, sleeping or riding.
 - Overworld particles use cyan/gold highlights; Nether particles use ember and soul-cyan accents.
 - Footsteps retain their alternating left/right pattern and sprint/landing cues.
@@ -72,17 +72,7 @@ mvn -B clean package
 
 Output: `target/AurumEffects.jar`. Copy it to the server's `plugins/` folder.
 
-The project intentionally adds no runtime libraries. Unit checks are dependency-free Java assertions and are run by CI after test compilation:
-
-Linux/macOS:
-~~~bash
-java -ea -cp target/classes:target/test-classes com.aurum.AllTests
-~~~
-
-Windows:
-~~~powershell
-java -ea -cp "target/classes;target/test-classes" com.aurum.AllTests
-~~~
+The project intentionally adds no runtime libraries. Unit checks are dependency-free Java assertions and are run by CI after test compilation.
 
 ## In-game validation checklist
 
@@ -99,4 +89,4 @@ java -ea -cp "target/classes;target/test-classes" com.aurum.AllTests
 - [ ] /aurum reload with valid and invalid configuration values.
 - [ ] 50 players wearing complete sets; inspect timings and entity/particle load on the target server.
 
-The <2 ms/tick objective is a measurement target, not a guarantee: profile on the actual server with representative player counts and view distances. A live Paper 1.21.4 client test is still required to verify the final model placement, armor UV appearance and animation feel.
+The <2 ms/tick objective is a measurement target, not a guarantee: profile on the actual server with representative player counts and view distances. A live Paper 1.21.4 client test is still required to verify armor UV appearance, model placement, clipping and animation feel.
