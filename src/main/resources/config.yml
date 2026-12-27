@@ -1,0 +1,26 @@
+# AurumEffects - Paper 1.21.4 / Java 21
+# Particle coordinates and colors are calculated on the main server thread.
+effects:
+  visibility-distance: 32.0
+  wings:
+    enabled: true
+    interval-ticks: 3
+    max-particles-per-player: 42
+    size: 1.0
+    feather-density: 1.0
+    idle-flap-speed: 0.075
+    run-flap-speed: 0.19
+    # 0 hides the wearer's own wing particles; 0.28 keeps a subtle self-view.
+    self-view-density: 0.28
+  trail:
+    enabled: true
+    cooldown-ticks: 6
+
+colors:
+  overworld:
+    base: "#EBF5FF"
+    highlight: "#FFCA5C"
+  nether:
+    base: "#70121C"
+    highlight: "#FF6923"
+    ember: "#53DCFF"
