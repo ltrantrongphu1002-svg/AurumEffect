@@ -29,7 +29,7 @@ import java.util.UUID;
 
 /** Renders layered, textured 3D wings with two vanilla ItemDisplay entities per wearer. */
 final class WingDisplayRenderer {
-    private static final float BASE_SCALE = 1.28f;
+    private static final float BASE_SCALE = 2.35f;
     private static final int INTERPOLATION_TICKS = 2;
 
     private final AurumEffects plugin;
