@@ -16,14 +16,15 @@ import java.util.List;
 final class WingRenderer {
     private static final Vector UP = new Vector(0, 1, 0);
 
-    void render(Player wearer, ArmorSet set, long tick, EffectConfig config, SelfWingMode selfMode) {
+    void render(Player wearer, ArmorSet set, long tick, EffectConfig config,
+                SelfWingMode selfMode, boolean resourcePackEnabled) {
         if (!EffectVisibility.eligibleWearer(wearer) || wearer.isGliding()
                 || wearer.isSleeping() || wearer.isInsideVehicle()) return;
 
         List<Player> allViewers = EffectVisibility.viewers(wearer, config.viewDistance());
         if (allViewers.isEmpty()) return;
 
-        Location body = wearer.getLocation(); // body yaw, never the eye/head location
+        Location body = wearer.getLocation();
         double yaw = Math.toRadians(body.getYaw());
         Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
         Vector right = UP.clone().crossProduct(forward).normalize();
@@ -58,13 +59,12 @@ final class WingRenderer {
         int stride = Math.max(1, Math.max(budgetStride, densityStride));
         int emitted = 0;
 
-        // Every adjacent pair contains the left and right mirror; keep detail balanced.
         for (int pair = 0; pair < pairCount && emitted + 1 < config.maxParticlesPerPlayer(); pair += stride) {
             for (int side = 0; side < 2 && emitted < config.maxParticlesPerPlayer(); side++) {
                 int index = pair * 2 + side;
                 WingGeometry.Point point = points.get(index);
-                List<Player> recipients = recipientsForPoint(allViewers, wearer, selfMode, config,
-                        index, point, shoulder);
+                List<Player> recipients = recipientsForPoint(allViewers, wearer, selfMode,
+                        config, index, resourcePackEnabled);
                 if (recipients.isEmpty()) continue;
 
                 double rotatedY = point.y() * Math.cos(flap) - point.z() * Math.sin(flap);
@@ -82,11 +82,14 @@ final class WingRenderer {
 
     private List<Player> recipientsForPoint(List<Player> viewers, Player wearer,
                                              SelfWingMode selfMode, EffectConfig config,
-                                             int pointIndex, WingGeometry.Point point,
-                                             Location shoulder) {
+                                             int pointIndex, boolean resourcePackEnabled) {
         List<Player> recipients = new ArrayList<>(viewers.size());
         for (Player viewer : viewers) {
-            double distanceSquared = viewer.getLocation().distanceSquared(shoulder);
+            // Accepted clients see 3D wings; keep particles for the wearer as a subtle
+            // first-person fallback and for viewers who have not loaded the pack.
+            if (resourcePackEnabled && !viewer.equals(wearer) && viewer.hasResourcePack()) continue;
+
+            double distanceSquared = viewer.getLocation().distanceSquared(wearer.getLocation());
             if (distanceSquared > config.viewDistance() * config.viewDistance()) continue;
             if (viewer.equals(wearer)) {
                 double density = selfMode.density(config.selfWingDensity());

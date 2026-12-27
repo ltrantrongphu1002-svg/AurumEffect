@@ -1,11 +1,19 @@
 # AurumEffects - Paper 1.21.4 / Java 21
-# Particle coordinates and colors are calculated on the main server thread.
+# Automatic delivery is disabled until the server owner hosts the exact ZIP at a direct HTTPS URL.
+# Pack SHA-1: 741799b95fff8e7d50febc2f35a70e319691ce8a
+resource-pack:
+  enabled: false
+  required: false
+  url: ""
+  sha1: "741799b95fff8e7d50febc2f35a70e319691ce8a"
+  prompt: "AurumEffects: tải skin giáp và cánh 3D."
+
 effects:
   visibility-distance: 32.0
   wings:
     enabled: true
     interval-ticks: 3
-    max-particles-per-player: 42
+    max-particles-per-player: 14
     size: 1.0
     feather-density: 1.0
     idle-flap-speed: 0.075
