@@ -54,23 +54,22 @@ public final class WalkListener implements Listener {
             return;
         }
 
+        if (state.airborne) {
+            double fallHeight = state.peakY - to.getY();
+            if (fallHeight >= 2.2) {
+                ArmorSet landedSet = ArmorSet.detect(player.getEquipment());
+                if (landedSet != null && plugin.getEffectConfig().trailEnabled()
+                        && plugin.getPreferences().trailEnabled(player.getUniqueId())) {
+                    spawnLanding(player, landedSet, plugin.getEffectConfig());
+                }
+            }
+            state.airborne = false;
+            state.peakY = Double.NEGATIVE_INFINITY;
+        }
+
         double dx = to.getX() - from.getX();
         double dz = to.getZ() - from.getZ();
-        if (dx * dx + dz * dz < 0.0009) {
-            if (state.airborne) {
-                double fallHeight = state.peakY - to.getY();
-                if (fallHeight >= 2.2) {
-                    ArmorSet landedSet = ArmorSet.detect(player.getEquipment());
-                    if (landedSet != null && plugin.getEffectConfig().trailEnabled()
-                            && plugin.getPreferences().trailEnabled(player.getUniqueId())) {
-                        spawnLanding(player, landedSet, plugin.getEffectConfig());
-                    }
-                }
-                state.airborne = false;
-                state.peakY = Double.NEGATIVE_INFINITY;
-            }
-            return;
-        }
+        if (dx * dx + dz * dz < 0.0009) return;
 
         EffectConfig config = plugin.getEffectConfig();
         if (!config.trailEnabled() || !plugin.getPreferences().trailEnabled(player.getUniqueId())) return;

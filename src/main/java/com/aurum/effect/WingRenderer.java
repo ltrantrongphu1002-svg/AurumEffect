@@ -45,25 +45,32 @@ final class WingRenderer {
         Location shoulder = body.clone().add(back.clone().multiply(0.27))
                 .add(0, shoulderHeight, 0);
         List<WingGeometry.Point> points = WingGeometry.points();
-        int stride = Math.max(1, (int) Math.ceil(points.size() * config.featherDensity()
-                / config.maxParticlesPerPlayer()));
+        int pairCount = points.size() / 2;
+        int pairBudget = Math.max(1, config.maxParticlesPerPlayer() / 2);
+        int budgetStride = (int) Math.ceil(pairCount / (double) pairBudget);
+        int densityStride = (int) Math.ceil(1.0 / Math.min(1.0, config.featherDensity()));
+        int stride = Math.max(1, Math.max(budgetStride, densityStride));
         int emitted = 0;
 
-        for (int index = 0; index < points.size() && emitted < config.maxParticlesPerPlayer(); index += stride) {
-            WingGeometry.Point point = points.get(index);
-            List<Player> recipients = recipientsForPoint(allViewers, wearer, selfMode, config,
-                    index, point, shoulder);
-            if (recipients.isEmpty()) continue;
+        // Every adjacent pair contains the left and right mirror; keep detail balanced.
+        for (int pair = 0; pair < pairCount && emitted + 1 < config.maxParticlesPerPlayer(); pair += stride) {
+            for (int side = 0; side < 2 && emitted < config.maxParticlesPerPlayer(); side++) {
+                int index = pair * 2 + side;
+                WingGeometry.Point point = points.get(index);
+                List<Player> recipients = recipientsForPoint(allViewers, wearer, selfMode, config,
+                        index, point, shoulder);
+                if (recipients.isEmpty()) continue;
 
-            double rotatedY = point.y() * Math.cos(flap) - point.z() * Math.sin(flap);
-            double rotatedZ = point.y() * Math.sin(flap) + point.z() * Math.cos(flap);
-            Vector offset = right.clone().multiply(point.x() * size)
-                    .add(UP.clone().multiply(rotatedY * size))
-                    .add(back.clone().multiply(rotatedZ * size));
-            Location particleLocation = shoulder.clone().add(offset);
+                double rotatedY = point.y() * Math.cos(flap) - point.z() * Math.sin(flap);
+                double rotatedZ = point.y() * Math.sin(flap) + point.z() * Math.cos(flap);
+                Vector offset = right.clone().multiply(point.x() * size)
+                        .add(UP.clone().multiply(rotatedY * size))
+                        .add(back.clone().multiply(rotatedZ * size));
+                Location particleLocation = shoulder.clone().add(offset);
 
-            spawnPoint(wearer, set, point, particleLocation, recipients, config);
-            emitted++;
+                spawnPoint(wearer, set, point, particleLocation, recipients, config);
+                emitted++;
+            }
         }
     }
 

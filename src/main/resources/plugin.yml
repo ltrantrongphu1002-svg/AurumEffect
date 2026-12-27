@@ -1,6 +1,18 @@
 name: AurumEffects
-version: '1.0.0'
+version: '2.0.0'
 main: com.aurum.effects.AurumEffects
 api-version: '1.21'
 author: Aurum
-description: Hieu ung canh, vong tron duoi chan/tay, va hieu ung khi di cho trang bi Aurum
+description: Animated Aurum armor wings and subtle alternating foot trails.
+commands:
+  aurum:
+    description: Manage Aurum armor effects.
+    usage: /aurum <toggle|selfwings|reload>
+    aliases: [aurumeffects]
+permissions:
+  aurum.use:
+    description: Allows players to toggle their Aurum effects.
+    default: true
+  aurum.admin:
+    description: Allows reloading AurumEffects configuration.
+    default: op
