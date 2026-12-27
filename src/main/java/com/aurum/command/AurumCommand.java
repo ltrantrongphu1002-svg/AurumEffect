@@ -1,7 +1,7 @@
 package com.aurum.command;
 
+import com.aurum.AurumEffects;
 import com.aurum.config.SelfWingMode;
-import com.aurum.effects.AurumEffects;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;

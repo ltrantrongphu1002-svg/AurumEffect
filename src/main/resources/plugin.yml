@@ -1,6 +1,6 @@
 name: AurumEffects
 version: '2.0.0'
-main: com.aurum.effects.AurumEffects
+main: com.aurum.AurumEffects
 api-version: '1.21'
 author: Aurum
 description: Animated Aurum armor wings and subtle alternating foot trails.

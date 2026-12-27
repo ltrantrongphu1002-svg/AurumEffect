@@ -1,8 +1,8 @@
 package com.aurum.effect;
 
+import com.aurum.AurumEffects;
 import com.aurum.armor.ArmorSet;
 import com.aurum.config.EffectConfig;
-import com.aurum.effects.AurumEffects;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -11,10 +11,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerVelocityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.PlayerVelocityEvent;
 import org.bukkit.util.Vector;
 
 import java.util.HashMap;
@@ -34,9 +34,7 @@ public final class WalkListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
-        if (event instanceof PlayerTeleportEvent) return;
-        if (event.getTo() == null) return;
-
+        if (event instanceof PlayerTeleportEvent || event.getTo() == null) return;
         Player player = event.getPlayer();
         if (player.isInsideVehicle() || player.isDead() || player.isInvisible()
                 || player.getGameMode() == org.bukkit.GameMode.SPECTATOR
@@ -78,9 +76,8 @@ public final class WalkListener implements Listener {
 
         long cooldownNanos = config.trailCooldownTicks() * 50_000_000L;
         if (now - state.lastTrailNanos < cooldownNanos) return;
-
-        Location foot = footLocation(player, state.nextLeftFoot);
-        spawnTrail(player, set, foot, config, player.isSprinting() ? 1.05f : 0.78f);
+        spawnTrail(player, set, footLocation(player, state.nextLeftFoot), config,
+                player.isSprinting() ? 1.05f : 0.78f);
         state.nextLeftFoot = !state.nextLeftFoot;
         state.lastTrailNanos = now;
     }
@@ -111,9 +108,8 @@ public final class WalkListener implements Listener {
         double yaw = Math.toRadians(body.getYaw());
         Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
         Vector right = UP.clone().crossProduct(forward).normalize();
-        double side = left ? -0.115 : 0.115;
-        return body.clone().add(right.multiply(side)).add(forward.multiply(-0.08))
-                .add(0, 0.035, 0);
+        return body.clone().add(right.multiply(left ? -0.115 : 0.115))
+                .add(forward.multiply(-0.08)).add(0, 0.035, 0);
     }
 
     private void spawnTrail(Player wearer, ArmorSet set, Location location,

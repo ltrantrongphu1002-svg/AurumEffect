@@ -1,4 +1,4 @@
-package com.aurum.effects;
+package com.aurum;
 
 import com.aurum.command.AurumCommand;
 import com.aurum.config.EffectConfig;

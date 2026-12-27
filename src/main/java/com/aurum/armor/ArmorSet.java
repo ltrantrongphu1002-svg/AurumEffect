@@ -1,7 +1,5 @@
 package com.aurum.armor;
 
-import com.aurum.effects.AurumCMD;
-import com.aurum.effects.AurumUtil;
 import org.bukkit.inventory.EntityEquipment;
 
 /** Identifies a complete, matching four-piece Aurum armor set. */
@@ -29,7 +27,6 @@ public enum ArmorSet {
         int chest = AurumUtil.getCMD(equipment.getChestplate());
         int legs = AurumUtil.getCMD(equipment.getLeggings());
         int feet = AurumUtil.getCMD(equipment.getBoots());
-
         for (ArmorSet set : values()) {
             if (set.matches(helmet, chest, legs, feet)) return set;
         }
