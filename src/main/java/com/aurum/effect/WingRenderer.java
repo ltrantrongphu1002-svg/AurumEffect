@@ -1,0 +1,142 @@
+package com.aurum.effect;
+
+import com.aurum.armor.ArmorSet;
+import com.aurum.config.EffectConfig;
+import com.aurum.config.SelfWingMode;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
+
+import java.util.ArrayList;
+import java.util.List;
+
+final class WingRenderer {
+    private static final Vector UP = new Vector(0, 1, 0);
+
+    void render(Player wearer, ArmorSet set, long tick, EffectConfig config, SelfWingMode selfMode) {
+        if (!EffectVisibility.eligibleWearer(wearer) || wearer.isGliding()
+                || wearer.isSleeping() || wearer.isInsideVehicle()) return;
+
+        List<Player> allViewers = EffectVisibility.viewers(wearer, config.viewDistance());
+        if (allViewers.isEmpty()) return;
+
+        Location body = wearer.getLocation(); // body yaw, never the eye/head location
+        double yaw = Math.toRadians(body.getYaw());
+        Vector forward = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
+        Vector right = UP.clone().crossProduct(forward).normalize();
+        Vector back = forward.clone().multiply(-1);
+
+        boolean sprinting = wearer.isSprinting();
+        double flapSpeed = sprinting ? config.runFlapSpeed() : config.idleFlapSpeed();
+        double amplitude = sprinting ? 0.34 : 0.20;
+        double flap = Math.sin(tick * flapSpeed) * amplitude;
+
+        double size = config.wingScale();
+        double shoulderHeight = 1.37;
+        if (wearer.isSneaking()) {
+            shoulderHeight = 1.17;
+            size *= 0.88;
+        }
+        if (wearer.isSwimming()) size *= 0.62;
+
+        Location shoulder = body.clone().add(back.clone().multiply(0.27))
+                .add(0, shoulderHeight, 0);
+        List<WingGeometry.Point> points = WingGeometry.points();
+        int stride = Math.max(1, (int) Math.ceil(points.size() * config.featherDensity()
+                / config.maxParticlesPerPlayer()));
+        int emitted = 0;
+
+        for (int index = 0; index < points.size() && emitted < config.maxParticlesPerPlayer(); index += stride) {
+            WingGeometry.Point point = points.get(index);
+            List<Player> recipients = recipientsForPoint(allViewers, wearer, selfMode, config,
+                    index, point, shoulder);
+            if (recipients.isEmpty()) continue;
+
+            double rotatedY = point.y() * Math.cos(flap) - point.z() * Math.sin(flap);
+            double rotatedZ = point.y() * Math.sin(flap) + point.z() * Math.cos(flap);
+            Vector offset = right.clone().multiply(point.x() * size)
+                    .add(UP.clone().multiply(rotatedY * size))
+                    .add(back.clone().multiply(rotatedZ * size));
+            Location particleLocation = shoulder.clone().add(offset);
+
+            spawnPoint(wearer, set, point, particleLocation, recipients, config);
+            emitted++;
+        }
+    }
+
+    private List<Player> recipientsForPoint(List<Player> viewers, Player wearer,
+                                             SelfWingMode selfMode, EffectConfig config,
+                                             int pointIndex, WingGeometry.Point point,
+                                             Location shoulder) {
+        List<Player> recipients = new ArrayList<>(viewers.size());
+        for (Player viewer : viewers) {
+            double distanceSquared = viewer.getLocation().distanceSquared(shoulder);
+            if (distanceSquared > config.viewDistance() * config.viewDistance()) continue;
+            if (viewer.equals(wearer)) {
+                double density = selfMode.density(config.selfWingDensity());
+                if (density <= 0.0) continue;
+                int selfStride = Math.max(1, (int) Math.ceil(1.0 / density));
+                if (pointIndex % selfStride != 0) continue;
+            } else if (distanceSquared > 20 * 20 && pointIndex % 2 != 0) {
+                continue;
+            } else if (distanceSquared > 12 * 12 && pointIndex % 3 == 1) {
+                continue;
+            }
+            recipients.add(viewer);
+        }
+        return recipients;
+    }
+
+    private void spawnPoint(Player wearer, ArmorSet set, WingGeometry.Point point,
+                            Location location, List<Player> recipients, EffectConfig config) {
+        World world = wearer.getWorld();
+        if (set == ArmorSet.OVERWORLD) {
+            Color base = color(config.overworldBase());
+            Color highlight = color(config.overworldHighlight());
+            if (point.layer() == 0) {
+                Particle.DustTransition transition = new Particle.DustTransition(
+                        base, highlight, point.accent() ? 1.05f : 0.82f);
+                world.spawnParticle(Particle.DUST_COLOR_TRANSITION, recipients, wearer,
+                        location.getX(), location.getY(), location.getZ(), 1,
+                        0, 0, 0, 0.0, transition, false);
+            } else if (point.accent()) {
+                world.spawnParticle(Particle.END_ROD, recipients, wearer,
+                        location.getX(), location.getY(), location.getZ(), 1,
+                        0, 0, 0, 0.0, null, false);
+            } else {
+                Color tone = point.layer() == 1 ? highlight : base;
+                Particle.DustOptions dust = new Particle.DustOptions(tone, 0.78f);
+                world.spawnParticle(Particle.DUST, recipients, wearer,
+                        location.getX(), location.getY(), location.getZ(), 1,
+                        0, 0, 0, 0.0, dust, false);
+            }
+        } else {
+            Color dark = color(config.netherBase());
+            Color ember = color(config.netherHighlight());
+            if (point.accent()) {
+                world.spawnParticle(Particle.SOUL_FIRE_FLAME, recipients, wearer,
+                        location.getX(), location.getY(), location.getZ(), 1,
+                        0, 0, 0, 0.0, null, false);
+            } else if (point.layer() == 0) {
+                Particle.DustTransition transition = new Particle.DustTransition(
+                        dark, ember, 0.92f);
+                world.spawnParticle(Particle.DUST_COLOR_TRANSITION, recipients, wearer,
+                        location.getX(), location.getY(), location.getZ(), 1,
+                        0, 0, 0, 0.0, transition, false);
+            } else {
+                Color tone = point.layer() == 1 ? ember : dark;
+                Particle.DustOptions dust = new Particle.DustOptions(tone, 0.88f);
+                world.spawnParticle(Particle.DUST, recipients, wearer,
+                        location.getX(), location.getY(), location.getZ(), 1,
+                        0, 0, 0, 0.0, dust, false);
+            }
+        }
+    }
+
+    private Color color(EffectConfig.Rgb rgb) {
+        return Color.fromRGB(rgb.red(), rgb.green(), rgb.blue());
+    }
+}
