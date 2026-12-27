@@ -54,8 +54,8 @@ public final class AurumEffects extends JavaPlugin {
     public void reloadSettings() {
         reloadConfig();
         loadSettings();
-        startEffectsTask();
         if (resourcePackManager != null) resourcePackManager.reloadAndSend();
+        startEffectsTask();
     }
 
     private void loadSettings() {
@@ -68,10 +68,12 @@ public final class AurumEffects extends JavaPlugin {
             effectsTask.cancel();
             effectsTask = null;
         }
+        // This task also switches armor assets when the resource pack becomes ready.
         effectsTask = new EffectsTask(this);
         effectsTask.runTaskTimer(this, 0L, effectConfig.updateIntervalTicks());
     }
 
     public EffectConfig getEffectConfig() { return effectConfig; }
     public PlayerPreferences getPreferences() { return preferences; }
+    public ResourcePackManager getResourcePackManager() { return resourcePackManager; }
 }

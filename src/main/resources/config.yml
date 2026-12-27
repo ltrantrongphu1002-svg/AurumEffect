@@ -1,15 +1,13 @@
 # AurumEffects - Paper 1.21.4 / Java 21
-# Host the companion ZIP at an HTTPS URL before enabling automatic delivery.
-# The resource-pack SHA-1 is: 3ce3c96f43b01505145c5ea6e21fb129ae733e8d
+# Automatic delivery is disabled until the server owner hosts the exact ZIP at a direct HTTPS URL.
+# Pack SHA-1: ae08f324cf1a607af30b7bf5d43221898393d690
 resource-pack:
   enabled: false
   required: false
   url: ""
-  sha1: ""
+  sha1: "ae08f324cf1a607af30b7bf5d43221898393d690"
   prompt: "AurumEffects: tải skin giáp và cánh 3D."
 
-# Particle coordinates and colors are calculated on the main server thread.
-# Particle wings remain as a light fallback for players who decline the resource pack.
 effects:
   visibility-distance: 32.0
   wings:

@@ -27,14 +27,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Renders textured 3D wings with vanilla ItemDisplay entities.
- * Entities are hidden by default and shown only to viewers who can see the
- * wearer and have successfully loaded the Aurum resource pack.
- */
+/** Renders textured 3D wings with two vanilla ItemDisplay entities per wearer. */
 final class WingDisplayRenderer {
-    private static final float FULL_SCALE = 1.12f;
-    private static final float REDUCED_SELF_SCALE = 0.68f;
+    private static final float BASE_SCALE = 1.12f;
 
     private final AurumEffects plugin;
     private final Map<UUID, WingBundle> bundles = new HashMap<>();
@@ -44,79 +39,80 @@ final class WingDisplayRenderer {
     }
 
     void render(Player wearer, ArmorSet set, long tick, EffectConfig config,
-                SelfWingMode selfMode) {
-        if (!EffectVisibility.eligibleWearer(wearer) || wearer.isGliding()
-                || wearer.isSleeping() || wearer.isInsideVehicle()) {
+                SelfWingMode selfMode, boolean resourcePackEnabled) {
+        if (!resourcePackEnabled || !EffectVisibility.eligibleWearer(wearer)
+                || wearer.isGliding() || wearer.isSleeping() || wearer.isInsideVehicle()) {
             remove(wearer.getUniqueId());
             return;
         }
 
-        List<Player> publicViewers = new ArrayList<>();
+        List<Player> viewers = new ArrayList<>();
         for (Player viewer : EffectVisibility.viewers(wearer, config.viewDistance())) {
-            if (!viewer.equals(wearer) && viewer.hasResourcePack()) {
-                publicViewers.add(viewer);
-            }
+            if (!viewer.hasResourcePack()) continue;
+            if (viewer.equals(wearer) && selfMode == SelfWingMode.HIDDEN) continue;
+            viewers.add(viewer);
         }
 
-        boolean selfVisible = wearer.hasResourcePack() && selfMode != SelfWingMode.HIDDEN;
-        if (publicViewers.isEmpty() && !selfVisible) {
+        if (viewers.isEmpty()) {
             remove(wearer.getUniqueId());
             return;
         }
 
-        WingBundle bundle = bundles.computeIfAbsent(wearer.getUniqueId(),
-                ignored -> createBundle(wearer, set));
-        if (bundle.set != set) {
+        UUID wearerId = wearer.getUniqueId();
+        WingBundle bundle = bundles.get(wearerId);
+        if (bundle != null && (!bundle.worldId.equals(wearer.getWorld().getUID())
+                || !bundle.isValid())) {
+            remove(wearerId);
+            bundle = null;
+        }
+        if (bundle == null) {
+            bundle = createBundle(wearer, set);
+            bundles.put(wearerId, bundle);
+        } else if (bundle.set != set) {
             bundle.set = set;
-            updateItem(bundle.publicLeft, modelId(set, "left"));
-            updateItem(bundle.publicRight, modelId(set, "right"));
-            updateItem(bundle.selfLeft, modelId(set, "left"));
-            updateItem(bundle.selfRight, modelId(set, "right"));
+            updateItem(bundle.left, modelId(set, "left"));
+            updateItem(bundle.right, modelId(set, "right"));
         }
 
         Location body = wearer.getLocation();
-        double yawRadians = Math.toRadians(body.getYaw());
-        Vector forward = new Vector(-Math.sin(yawRadians), 0, Math.cos(yawRadians));
-        Vector back = forward.multiply(-1);
-        double shoulderHeight = 1.30;
-        if (wearer.isSneaking()) shoulderHeight = 1.13;
-        if (wearer.isSwimming()) shoulderHeight = 1.02;
+        double yaw = Math.toRadians(body.getYaw());
+        Vector forward = new Vector(-Math.sin(yaw), 0.0, Math.cos(yaw));
+        Vector back = forward.clone().multiply(-1.0);
 
-        Location anchor = body.clone().add(back.multiply(0.24)).add(0, shoulderHeight, 0);
+        double shoulderHeight = 1.30;
+        double poseScale = 1.0;
+        double fold = 0.0;
+        if (wearer.isSneaking()) {
+            shoulderHeight = 1.13;
+            poseScale = 0.92;
+            fold = 0.13;
+        }
+        if (wearer.isSwimming()) {
+            shoulderHeight = 1.02;
+            poseScale = 0.82;
+            fold = 0.24;
+        }
+
+        Location anchor = body.clone().add(back.multiply(0.24)).add(0.0, shoulderHeight, 0.0);
         anchor.setPitch(0.0f);
 
         boolean sprinting = wearer.isSprinting();
         double speed = sprinting ? config.runFlapSpeed() : config.idleFlapSpeed();
         double amplitude = sprinting ? 0.34 : 0.21;
         float flap = (float) (Math.sin(tick * speed) * amplitude);
+        float scale = (float) (BASE_SCALE * config.wingScale() * poseScale);
 
-        move(bundle.publicLeft, anchor, -flap, FULL_SCALE);
-        move(bundle.publicRight, anchor, flap, FULL_SCALE);
-
-        float selfScale = switch (selfMode) {
-            case FULL -> FULL_SCALE;
-            case REDUCED -> REDUCED_SELF_SCALE;
-            case HIDDEN -> 0.0f;
-        };
-        if (selfVisible) {
-            move(bundle.selfLeft, anchor, -flap, selfScale);
-            move(bundle.selfRight, anchor, flap, selfScale);
-        }
-
-        syncVisibility(bundle.publicLeft, publicViewers);
-        syncVisibility(bundle.publicRight, publicViewers);
-        List<Player> selfViewers = selfVisible ? List.of(wearer) : List.of();
-        syncVisibility(bundle.selfLeft, selfViewers);
-        syncVisibility(bundle.selfRight, selfViewers);
+        move(bundle.left, anchor, -flap - (float) fold, scale);
+        move(bundle.right, anchor, flap + (float) fold, scale);
+        syncVisibility(bundle.left, viewers);
+        syncVisibility(bundle.right, viewers);
     }
 
     void remove(UUID wearerId) {
         WingBundle bundle = bundles.remove(wearerId);
         if (bundle == null) return;
-        removeDisplay(bundle.publicLeft);
-        removeDisplay(bundle.publicRight);
-        removeDisplay(bundle.selfLeft);
-        removeDisplay(bundle.selfRight);
+        removeDisplay(bundle.left);
+        removeDisplay(bundle.right);
     }
 
     void removeMissing(Set<UUID> activeWearers) {
@@ -131,17 +127,14 @@ final class WingDisplayRenderer {
 
     private WingBundle createBundle(Player wearer, ArmorSet set) {
         Location location = wearer.getLocation();
-        ModelDisplay publicLeft = spawn(wearer.getWorld(), location, modelId(set, "left"));
-        ModelDisplay publicRight = spawn(wearer.getWorld(), location, modelId(set, "right"));
-        ModelDisplay selfLeft = spawn(wearer.getWorld(), location, modelId(set, "left"));
-        ModelDisplay selfRight = spawn(wearer.getWorld(), location, modelId(set, "right"));
-        return new WingBundle(set, publicLeft, publicRight, selfLeft, selfRight);
+        ModelDisplay left = spawn(wearer.getWorld(), location, modelId(set, "left"));
+        ModelDisplay right = spawn(wearer.getWorld(), location, modelId(set, "right"));
+        return new WingBundle(set, wearer.getWorld().getUID(), left, right);
     }
 
     private ModelDisplay spawn(World world, Location location, String itemModel) {
-        ItemStack stack = modelItem(itemModel);
         ItemDisplay entity = world.spawn(location, ItemDisplay.class, display -> {
-            display.setItemStack(stack);
+            display.setItemStack(modelItem(itemModel));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setBillboard(Display.Billboard.FIXED);
             display.setVisibleByDefault(false);
@@ -153,15 +146,15 @@ final class WingDisplayRenderer {
             display.setShadowStrength(0.0f);
             display.setViewRange(1.0f);
             display.setInterpolationDuration(3);
-            display.setTransformation(transformation(0.0f, FULL_SCALE));
+            display.setTransformation(transformation(0.0f, BASE_SCALE));
         });
         return new ModelDisplay(entity);
     }
 
-    private void move(ModelDisplay model, Location anchor, double angle, float scale) {
+    private void move(ModelDisplay model, Location anchor, float angle, float scale) {
         if (model.entity == null || !model.entity.isValid()) return;
         model.entity.setInterpolationDuration(3);
-        model.entity.setTransformation(transformation((float) angle, scale));
+        model.entity.setTransformation(transformation(angle, scale));
         model.entity.teleport(anchor);
     }
 
@@ -191,9 +184,7 @@ final class WingDisplayRenderer {
 
         for (Player viewer : viewers) {
             UUID id = viewer.getUniqueId();
-            if (model.visibleTo.add(id)) {
-                viewer.showEntity(plugin, model.entity);
-            }
+            if (model.visibleTo.add(id)) viewer.showEntity(plugin, model.entity);
         }
     }
 
@@ -218,9 +209,7 @@ final class WingDisplayRenderer {
     private void removeDisplay(ModelDisplay model) {
         for (UUID viewerId : new HashSet<>(model.visibleTo)) {
             Player viewer = Bukkit.getPlayer(viewerId);
-            if (viewer != null && model.entity != null) {
-                viewer.hideEntity(plugin, model.entity);
-            }
+            if (viewer != null && model.entity != null) viewer.hideEntity(plugin, model.entity);
         }
         model.visibleTo.clear();
         if (model.entity != null && model.entity.isValid()) model.entity.remove();
@@ -237,18 +226,20 @@ final class WingDisplayRenderer {
 
     private static final class WingBundle {
         private ArmorSet set;
-        private final ModelDisplay publicLeft;
-        private final ModelDisplay publicRight;
-        private final ModelDisplay selfLeft;
-        private final ModelDisplay selfRight;
+        private final UUID worldId;
+        private final ModelDisplay left;
+        private final ModelDisplay right;
 
-        private WingBundle(ArmorSet set, ModelDisplay publicLeft, ModelDisplay publicRight,
-                           ModelDisplay selfLeft, ModelDisplay selfRight) {
+        private WingBundle(ArmorSet set, UUID worldId, ModelDisplay left, ModelDisplay right) {
             this.set = set;
-            this.publicLeft = publicLeft;
-            this.publicRight = publicRight;
-            this.selfLeft = selfLeft;
-            this.selfRight = selfRight;
+            this.worldId = worldId;
+            this.left = left;
+            this.right = right;
+        }
+
+        private boolean isValid() {
+            return left.entity != null && left.entity.isValid()
+                    && right.entity != null && right.entity.isValid();
         }
     }
 }

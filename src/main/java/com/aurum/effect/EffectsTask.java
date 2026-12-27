@@ -12,7 +12,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-/** Main-thread renderer for player armor appearance, 3D wings and subtle particles. */
+/** Main-thread renderer for armor appearance, 3D wings and particle fallback. */
 public final class EffectsTask extends BukkitRunnable {
     private final AurumEffects plugin;
     private final WingRenderer particleRenderer = new WingRenderer();
@@ -28,10 +28,15 @@ public final class EffectsTask extends BukkitRunnable {
     public void run() {
         EffectConfig config = plugin.getEffectConfig();
         animationTick += config.updateIntervalTicks();
+
+        boolean resourcePackEnabled = plugin.getResourcePackManager() != null
+                && plugin.getResourcePackManager().isEnabled();
+        boolean resourcePackReady = resourcePackEnabled
+                && plugin.getResourcePackManager().isReadyForAllOnlinePlayers();
         Set<UUID> activeWearers = new HashSet<>();
 
         for (Player player : plugin.getServer().getOnlinePlayers()) {
-            ArmorAppearance.apply(player.getEquipment());
+            ArmorAppearance.apply(player.getEquipment(), resourcePackReady);
 
             if (!config.wingsEnabled()
                     || !plugin.getPreferences().wingsEnabled(player.getUniqueId())) {
@@ -47,8 +52,8 @@ public final class EffectsTask extends BukkitRunnable {
 
             activeWearers.add(player.getUniqueId());
             SelfWingMode mode = plugin.getPreferences().selfWingMode(player.getUniqueId());
-            modelRenderer.render(player, set, animationTick, config, mode);
-            particleRenderer.render(player, set, animationTick, config, mode);
+            modelRenderer.render(player, set, animationTick, config, mode, resourcePackEnabled);
+            particleRenderer.render(player, set, animationTick, config, mode, resourcePackEnabled);
         }
 
         modelRenderer.removeMissing(activeWearers);

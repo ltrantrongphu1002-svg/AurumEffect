@@ -13,7 +13,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-/** Sends the optional Aurum skin pack and leaves particle wings as a fallback. */
+/** Sends the optional Aurum skin pack and exposes a safe, server-wide ready gate. */
 public final class ResourcePackManager implements Listener {
     private static final Pattern SHA1 = Pattern.compile("[0-9a-f]{40}");
 
@@ -30,7 +30,7 @@ public final class ResourcePackManager implements Listener {
 
     public void reloadAndSend() {
         FileConfiguration config = plugin.getConfig();
-        enabled = config.getBoolean("resource-pack.enabled", true);
+        enabled = config.getBoolean("resource-pack.enabled", false);
         required = config.getBoolean("resource-pack.required", false);
         url = config.getString("resource-pack.url", "").trim();
         sha1 = config.getString("resource-pack.sha1", "").trim().toLowerCase(Locale.ROOT);
@@ -53,6 +53,26 @@ public final class ResourcePackManager implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         send(event.getPlayer());
+    }
+
+    /**
+     * Equipment metadata is broadcast to every viewer. Do not switch armor
+     * models until all online clients can render the referenced equipment IDs.
+     */
+    public boolean isReadyForAllOnlinePlayers() {
+        if (!enabled || Bukkit.getOnlinePlayers().isEmpty()) return false;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!player.isOnline() || !player.hasResourcePack()) return false;
+        }
+        return true;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public boolean isRequired() {
+        return required;
     }
 
     private void send(Player player) {

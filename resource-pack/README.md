@@ -1,16 +1,16 @@
 # AurumEffects resource pack
 
-Target: Minecraft Java 1.21.4 (pack format 46).
+Target: Minecraft Java 1.21.4, resource pack format 46.
 
-This folder is the generated resource-pack deliverable supplied separately as AurumEffects-ResourcePack.zip.
+The companion ZIP is delivered separately as AurumEffects-ResourcePack.zip.
+SHA-1: ae08f324cf1a607af30b7bf5d43221898393d690
 
-SHA-1:
-`3ce3c96f43b01505145c5ea6e21fb129ae733e8d`
+For automatic server delivery, host the exact ZIP at a direct HTTPS URL and configure resource-pack.enabled, resource-pack.url and resource-pack.sha1 in plugins/AurumEffects/config.yml.
 
-To enable automatic delivery, host the exact ZIP at a direct HTTPS URL and configure resource-pack.enabled, resource-pack.url, and resource-pack.sha1 in plugins/AurumEffects/config.yml.
-
-The pack contains:
+Contents:
 - Overworld and Nether equipment assets.
-- 64x32 wearable armor layer textures for torso and leggings.
-- Four 3D wing item models (left/right for each realm).
-- 128x128 wing textures and a pack icon.
+- 64x32 wearable armor layer textures for humanoid and leggings slots.
+- Four 3D left/right wing item definitions and models.
+- Feather textures, reference wing sprites and a pack icon.
+
+The texture style is inspired by the supplied Triple Realm Artisan material: Nether magma/obsidian colors, astral crystal highlights and Space alloy panel motifs.
