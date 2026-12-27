@@ -17,7 +17,7 @@ Tool CMD values 8005–8009 and 8015–8019 remain declared in AurumCMD and are 
 
 The companion ZIP is `AurumEffects-ResourcePack-v4.zip` for Minecraft Java 1.21.4 (resource pack format 46).
 
-SHA-1: `ca86c59b00c0f0bc229ff675714ffcbe8c5bee10`
+SHA-1: `38684a12241e77adb3836e888f3e0811ee4600eb`
 
 - **Overworld:** pearl-white plates, midnight-blue underlayer, antique-gold bevels and astral-cyan crystals.
 - **Nether:** obsidian shadows, deep crimson armor, molten-orange seams and soul-cyan energy details.
@@ -34,7 +34,7 @@ resource-pack:
   enabled: true
   required: false
   url: "https://your-host.example/AurumEffects-ResourcePack-v4.zip"
-  sha1: "ca86c59b00c0f0bc229ff675714ffcbe8c5bee10"
+  sha1: "38684a12241e77adb3836e888f3e0811ee4600eb"
 ~~~
 
 The plugin only activates custom armor equipment assets when every online player has loaded the pack. Viewers who have not loaded it keep the fallback particle wings; players who have loaded it see the textured 3D wings.
