@@ -1,9 +1,9 @@
 name: AurumEffects
-version: '2.0.0'
+version: '2.1.0'
 main: com.aurum.AurumEffects
 api-version: '1.21'
 author: Aurum
-description: Animated Aurum armor wings and subtle alternating foot trails.
+description: Custom Aurum armor skins, animated 3D wings and subtle alternating foot trails.
 commands:
   aurum:
     description: Manage Aurum armor effects.
