@@ -3,7 +3,7 @@
 Target: Minecraft Java 1.21.4, resource pack format 46.
 
 Companion ZIP: `AurumEffects-ResourcePack-v4.zip`
-SHA-1: `ca86c59b00c0f0bc229ff675714ffcbe8c5bee10`
+SHA-1: `38684a12241e77adb3836e888f3e0811ee4600eb`
 
 ## Design direction
 
