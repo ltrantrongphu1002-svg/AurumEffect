@@ -17,7 +17,7 @@ Tool CMD values 8005–8009 and 8015–8019 remain declared in AurumCMD and are 
 
 The companion resource pack is for Minecraft Java 1.21.4 (resource pack format 46). It is delivered separately as AurumEffects-ResourcePack.zip. SHA-1:
 
-741799b95fff8e7d50febc2f35a70e319691ce8a
+fd4b7a9546f98fcb6d4b7f7f8e8ac54b7a3492bf
 
 - Overworld armor: pearl/navy segmented plates, gold trim and cyan crystal accents.
 - Nether armor: obsidian plates, crimson seams, ember-orange highlights and soul-cyan details.
@@ -34,7 +34,7 @@ resource-pack:
   enabled: true
   required: false
   url: "https://your-host.example/AurumEffects-ResourcePack.zip"
-  sha1: "741799b95fff8e7d50febc2f35a70e319691ce8a"
+  sha1: "fd4b7a9546f98fcb6d4b7f7f8e8ac54b7a3492bf"
 ~~~
 
 Set required: true only when you want to disconnect clients who decline the pack. To prevent missing armor textures for non-accepting viewers, the plugin enables custom armor equipment assets only when all online players have successfully loaded the pack. Until then the original vanilla armor rendering remains active. The 3D wings are sent only to viewers whose client has loaded the pack; others receive the particle-wing fallback.
