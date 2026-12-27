@@ -35,12 +35,18 @@ final class WingRenderer {
         double flap = Math.sin(tick * flapSpeed) * amplitude;
 
         double size = config.wingScale();
+        double lateralScale = 1.0;
         double shoulderHeight = 1.37;
         if (wearer.isSneaking()) {
             shoulderHeight = 1.17;
-            size *= 0.88;
+            size *= 0.92;
+            lateralScale *= 0.88;
         }
-        if (wearer.isSwimming()) size *= 0.62;
+        if (wearer.isSwimming()) {
+            shoulderHeight = 1.05;
+            size *= 0.82;
+            lateralScale *= 0.58;
+        }
 
         Location shoulder = body.clone().add(back.clone().multiply(0.27))
                 .add(0, shoulderHeight, 0);
@@ -63,7 +69,7 @@ final class WingRenderer {
 
                 double rotatedY = point.y() * Math.cos(flap) - point.z() * Math.sin(flap);
                 double rotatedZ = point.y() * Math.sin(flap) + point.z() * Math.cos(flap);
-                Vector offset = right.clone().multiply(point.x() * size)
+                Vector offset = right.clone().multiply(point.x() * size * lateralScale)
                         .add(UP.clone().multiply(rotatedY * size))
                         .add(back.clone().multiply(rotatedZ * size));
                 Location particleLocation = shoulder.clone().add(offset);

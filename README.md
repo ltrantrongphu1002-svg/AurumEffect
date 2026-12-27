@@ -18,7 +18,7 @@ Tool CMD values 8005–8009 and 8015–8019 remain declared in `AurumCMD` and ar
 - **Overworld wings:** curved mirrored skeleton, multiple feather layers, pale-to-gold dust transitions and small END_ROD accents.
 - **Nether wings:** dark-red and ember-orange dust transitions with sparse soul-fire highlights.
 - **Animation:** sinusoidal flap; slower at rest and faster while sprinting. Orientation uses entity/body yaw, not eye location.
-- **Pose handling:** wings are folded and scaled down while sneaking/swimming, and hidden while gliding, sleeping or riding.
+- **Pose handling:** wings are lowered and folded inward while sneaking/swimming, and hidden while gliding, sleeping or riding.
 - **Footsteps:** alternating left/right dust marks; sprinting has a stronger mark and a high landing gets a short impact puff.
 - No foot/hand rings and no hit particles are generated.
 

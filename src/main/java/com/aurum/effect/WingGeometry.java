@@ -44,7 +44,7 @@ public final class WingGeometry {
                 double x = rootX + length * t;
                 double y = rootY + 0.18 * t + 0.10 * t * t;
                 double z = rootZ + (0.42 + feather * 0.025) * t + 0.10 * Math.sin(t * Math.PI);
-                addMirrored(points, x, y, z, 1 + feather % 2, segment == 4);
+                addMirrored(points, x, y, z, 1 + feather % 2, segment == 4 && feather % 3 == 0);
             }
         }
 

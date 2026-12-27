@@ -51,7 +51,7 @@ public final class AurumEffects extends JavaPlugin {
     }
 
     private void loadSettings() {
-        effectConfig = EffectConfigLoader.from(getConfig().getValues(true), getLogger()::warning);
+        effectConfig = EffectConfigLoader.from(getConfig(), getLogger()::warning);
     }
 
     private void startEffectsTask() {

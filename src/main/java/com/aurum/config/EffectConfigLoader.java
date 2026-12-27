@@ -1,11 +1,29 @@
 package com.aurum.config;
 
 import java.util.Map;
+import java.util.HashMap;
+import org.bukkit.configuration.ConfigurationSection;
 import java.util.function.Consumer;
 
 /** Reads primitive values from a flattened config map and rejects invalid values safely. */
 public final class EffectConfigLoader {
     private EffectConfigLoader() {}
+
+    public static EffectConfig from(ConfigurationSection section, Consumer<String> warning) {
+        Map<String, Object> values = new HashMap<>();
+        for (String key : new String[] {
+                "effects.wings.enabled", "effects.trail.enabled",
+                "effects.wings.interval-ticks", "effects.wings.max-particles-per-player",
+                "effects.visibility-distance", "effects.wings.size", "effects.wings.feather-density",
+                "effects.wings.idle-flap-speed", "effects.wings.run-flap-speed",
+                "effects.wings.self-view-density", "effects.trail.cooldown-ticks",
+                "colors.overworld.base", "colors.overworld.highlight",
+                "colors.nether.base", "colors.nether.highlight", "colors.nether.ember"
+        }) {
+            values.put(key, section.get(key));
+        }
+        return from(values, warning);
+    }
 
     public static EffectConfig from(Map<String, ?> values, Consumer<String> warning) {
         EffectConfig d = EffectConfig.defaults();
