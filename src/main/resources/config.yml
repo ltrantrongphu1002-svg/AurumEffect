@@ -1,34 +1,34 @@
 # AurumEffects - Paper 1.21.4 / Java 21
 # Automatic delivery is disabled until the server owner hosts the exact ZIP at a direct HTTPS URL.
-# Pack SHA-1: fd4b7a9546f98fcb6d4b7f7f8e8ac54b7a3492bf
+# Pack SHA-1: 237e1e1fc8fdf5beb299d9733fe451649bc5aafe
 resource-pack:
   enabled: false
   required: false
   url: ""
-  sha1: "fd4b7a9546f98fcb6d4b7f7f8e8ac54b7a3492bf"
-  prompt: "AurumEffects: tải skin giáp và cánh 3D."
+  sha1: "237e1e1fc8fdf5beb299d9733fe451649bc5aafe"
+  prompt: "AurumEffects: tải bộ giáp và cánh 3D phiên bản mới."
 
 effects:
   visibility-distance: 32.0
   wings:
     enabled: true
-    interval-ticks: 3
-    max-particles-per-player: 14
-    size: 1.0
+    interval-ticks: 2
+    max-particles-per-player: 12
+    size: 1.08
     feather-density: 1.0
     idle-flap-speed: 0.075
     run-flap-speed: 0.19
-    # 0 hides the wearer's own wing particles; 0.28 keeps a subtle self-view.
-    self-view-density: 0.28
+    # 0 hides the wearer's own wing particles; a low value keeps only a faint first-person shimmer.
+    self-view-density: 0.20
   trail:
     enabled: true
     cooldown-ticks: 6
 
 colors:
   overworld:
-    base: "#EBF5FF"
-    highlight: "#FFCA5C"
+    base: "#55D8EE"
+    highlight: "#FFD36A"
   nether:
-    base: "#70121C"
-    highlight: "#FF6923"
-    ember: "#53DCFF"
+    base: "#B83A4A"
+    highlight: "#FF8A32"
+    ember: "#63E8F5"

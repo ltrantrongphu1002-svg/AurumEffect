@@ -27,9 +27,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Renders textured 3D wings with two vanilla ItemDisplay entities per wearer. */
+/** Renders layered, textured 3D wings with two vanilla ItemDisplay entities per wearer. */
 final class WingDisplayRenderer {
-    private static final float BASE_SCALE = 1.12f;
+    private static final float BASE_SCALE = 1.28f;
+    private static final int INTERPOLATION_TICKS = 2;
 
     private final AurumEffects plugin;
     private final Map<UUID, WingBundle> bundles = new HashMap<>();
@@ -52,7 +53,6 @@ final class WingDisplayRenderer {
             if (viewer.equals(wearer) && selfMode == SelfWingMode.HIDDEN) continue;
             viewers.add(viewer);
         }
-
         if (viewers.isEmpty()) {
             remove(wearer.getUniqueId());
             return;
@@ -60,8 +60,7 @@ final class WingDisplayRenderer {
 
         UUID wearerId = wearer.getUniqueId();
         WingBundle bundle = bundles.get(wearerId);
-        if (bundle != null && (!bundle.worldId.equals(wearer.getWorld().getUID())
-                || !bundle.isValid())) {
+        if (bundle != null && (!bundle.worldId.equals(wearer.getWorld().getUID()) || !bundle.isValid())) {
             remove(wearerId);
             bundle = null;
         }
@@ -79,31 +78,48 @@ final class WingDisplayRenderer {
         Vector forward = new Vector(-Math.sin(yaw), 0.0, Math.cos(yaw));
         Vector back = forward.clone().multiply(-1.0);
 
-        double shoulderHeight = 1.30;
+        double shoulderHeight = 1.32;
         double poseScale = 1.0;
         double fold = 0.0;
         if (wearer.isSneaking()) {
-            shoulderHeight = 1.13;
-            poseScale = 0.92;
-            fold = 0.13;
+            shoulderHeight = 1.16;
+            poseScale = 0.94;
+            fold = 0.20;
         }
         if (wearer.isSwimming()) {
-            shoulderHeight = 1.02;
-            poseScale = 0.82;
-            fold = 0.24;
+            shoulderHeight = 1.04;
+            poseScale = 0.84;
+            fold = 0.34;
         }
 
-        Location anchor = body.clone().add(back.multiply(0.24)).add(0.0, shoulderHeight, 0.0);
+        Location anchor = body.clone().add(back.multiply(0.19)).add(0.0, shoulderHeight, 0.0);
         anchor.setPitch(0.0f);
 
+        Vector velocity = wearer.getVelocity();
+        double horizontalSpeed = Math.sqrt(velocity.getX() * velocity.getX()
+                + velocity.getZ() * velocity.getZ());
         boolean sprinting = wearer.isSprinting();
-        double speed = sprinting ? config.runFlapSpeed() : config.idleFlapSpeed();
-        double amplitude = sprinting ? 0.34 : 0.21;
-        float flap = (float) (Math.sin(tick * speed) * amplitude);
-        float scale = (float) (BASE_SCALE * config.wingScale() * poseScale);
+        boolean moving = horizontalSpeed > 0.045;
+        double speed = sprinting ? config.runFlapSpeed()
+                : config.idleFlapSpeed() * (moving ? 1.30 : 0.58);
+        double amplitude = sprinting ? 0.52 : moving ? 0.25 : 0.105;
+        if (wearer.isSwimming()) amplitude = 0.045;
 
-        move(bundle.left, anchor, -flap - (float) fold, scale);
-        move(bundle.right, anchor, flap + (float) fold, scale);
+        double phase = tick * speed;
+        float primary = (float) Math.sin(phase);
+        float secondary = (float) Math.sin(phase * 2.0 + 0.72);
+        float flap = primary * (float) amplitude + secondary * 0.035f;
+        float featherSway = secondary * 0.065f;
+        float bodyLift = (float) Math.sin(phase * 0.5) * (sprinting ? 0.022f : 0.012f);
+        float scalePulse = 1.0f + (float) Math.sin(phase * 0.5 + 0.35) * 0.012f;
+        float scale = BASE_SCALE * (float) config.wingScale() * (float) poseScale * scalePulse;
+        float forwardTilt = sprinting ? 0.10f : moving ? 0.045f : 0.015f;
+        float yawSway = secondary * (sprinting ? 0.075f : 0.035f);
+
+        move(bundle.left, anchor, -flap - (float) fold - featherSway,
+                forwardTilt, yawSway, scale, bodyLift);
+        move(bundle.right, anchor, flap + (float) fold + featherSway,
+                -forwardTilt, -yawSway, scale, bodyLift);
         syncVisibility(bundle.left, viewers);
         syncVisibility(bundle.right, viewers);
     }
@@ -145,23 +161,29 @@ final class WingDisplayRenderer {
             display.setShadowRadius(0.0f);
             display.setShadowStrength(0.0f);
             display.setViewRange(1.0f);
-            display.setInterpolationDuration(3);
-            display.setTransformation(transformation(0.0f, BASE_SCALE));
+            display.setInterpolationDuration(INTERPOLATION_TICKS);
+            display.setTransformation(transformation(0.0f, 0.0f, 0.0f, BASE_SCALE, 0.0f));
         });
         return new ModelDisplay(entity);
     }
 
-    private void move(ModelDisplay model, Location anchor, float angle, float scale) {
+    private void move(ModelDisplay model, Location anchor, float angle, float pitch,
+                      float yaw, float scale, float lift) {
         if (model.entity == null || !model.entity.isValid()) return;
-        model.entity.setInterpolationDuration(3);
-        model.entity.setTransformation(transformation(angle, scale));
+        model.entity.setInterpolationDuration(INTERPOLATION_TICKS);
+        model.entity.setTransformation(transformation(angle, pitch, yaw, scale, lift));
         model.entity.teleport(anchor);
     }
 
-    private Transformation transformation(float angle, float scale) {
+    private Transformation transformation(float angle, float pitch, float yaw,
+                                           float scale, float lift) {
+        Quaternionf rotation = new Quaternionf()
+                .rotationZ(angle)
+                .mul(new Quaternionf().rotationX(pitch))
+                .mul(new Quaternionf().rotationY(yaw));
         return new Transformation(
-                new Vector3f(0.0f, 0.0f, 0.0f),
-                new Quaternionf().rotationZ(angle),
+                new Vector3f(0.0f, lift, 0.0f),
+                rotation,
                 new Vector3f(scale, scale, scale),
                 new Quaternionf()
         );
@@ -169,19 +191,16 @@ final class WingDisplayRenderer {
 
     private void syncVisibility(ModelDisplay model, List<Player> viewers) {
         if (model.entity == null || !model.entity.isValid()) return;
-
         Set<UUID> desired = new HashSet<>();
         for (Player viewer : viewers) {
             if (viewer.isOnline()) desired.add(viewer.getUniqueId());
         }
-
         for (UUID previous : new HashSet<>(model.visibleTo)) {
             if (desired.contains(previous)) continue;
             Player viewer = Bukkit.getPlayer(previous);
             if (viewer != null) viewer.hideEntity(plugin, model.entity);
             model.visibleTo.remove(previous);
         }
-
         for (Player viewer : viewers) {
             UUID id = viewer.getUniqueId();
             if (model.visibleTo.add(id)) viewer.showEntity(plugin, model.entity);
