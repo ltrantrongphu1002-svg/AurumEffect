@@ -1,11 +1,11 @@
 # AurumEffects - Paper 1.21.4 / Java 21
 # Automatic delivery is disabled until the server owner hosts the exact ZIP at a direct HTTPS URL.
-# Pack SHA-1: 741799b95fff8e7d50febc2f35a70e319691ce8a
+# Pack SHA-1: fd4b7a9546f98fcb6d4b7f7f8e8ac54b7a3492bf
 resource-pack:
   enabled: false
   required: false
   url: ""
-  sha1: "741799b95fff8e7d50febc2f35a70e319691ce8a"
+  sha1: "fd4b7a9546f98fcb6d4b7f7f8e8ac54b7a3492bf"
   prompt: "AurumEffects: tải skin giáp và cánh 3D."
 
 effects:
