@@ -86,10 +86,10 @@ final class WingRenderer {
                 double density = selfMode.density(config.selfWingDensity());
                 if (density <= 0.0) continue;
                 int selfStride = Math.max(1, (int) Math.ceil(1.0 / density));
-                if (pointIndex % selfStride != 0) continue;
-            } else if (distanceSquared > 20 * 20 && pointIndex % 2 != 0) {
+                if ((pointIndex / 2) % selfStride != 0) continue;
+            } else if (distanceSquared > 20 * 20 && (pointIndex / 2) % 2 != 0) {
                 continue;
-            } else if (distanceSquared > 12 * 12 && pointIndex % 3 == 1) {
+            } else if (distanceSquared > 12 * 12 && (pointIndex / 2) % 3 == 1) {
                 continue;
             }
             recipients.add(viewer);
@@ -124,6 +124,10 @@ final class WingRenderer {
             Color dark = color(config.netherBase());
             Color ember = color(config.netherHighlight());
             if (point.accent()) {
+                Particle.DustOptions soulGlow = new Particle.DustOptions(color(config.netherEmber()), 0.9f);
+                world.spawnParticle(Particle.DUST, recipients, wearer,
+                        location.getX(), location.getY(), location.getZ(), 1,
+                        0, 0, 0, 0.0, soulGlow, false);
                 world.spawnParticle(Particle.SOUL_FIRE_FLAME, recipients, wearer,
                         location.getX(), location.getY(), location.getZ(), 1,
                         0, 0, 0, 0.0, null, false);
