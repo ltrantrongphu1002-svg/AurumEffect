@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityVelocityEvent;
+import org.bukkit.event.player.PlayerVelocityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -86,8 +86,8 @@ public final class WalkListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onVelocity(EntityVelocityEvent event) {
-        if (event.getEntity() instanceof Player player) ignore(player, 8);
+    public void onVelocity(PlayerVelocityEvent event) {
+        ignore(event.getPlayer(), 8);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
